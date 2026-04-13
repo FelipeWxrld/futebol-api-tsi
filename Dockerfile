@@ -1,4 +1,12 @@
+FROM maven:3.9.6-eclipse-temurin-17 AS build
 
-FROM openjdk:17
-COPY target/footballapi-0.0.1.jar app.jar
-ENTRYPOINT ["java","-jar","/app.jar"]
+WORKDIR /app
+COPY . .
+RUN mvn clean package -DskipTests
+
+FROM eclipse-temurin:17-jdk
+
+WORKDIR /app
+COPY --from=build /app/target/footballapi-0.0.1.jar app.jar
+
+ENTRYPOINT ["java","-jar","app.jar"]
